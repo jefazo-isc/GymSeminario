@@ -67,3 +67,9 @@ android/app/src/main/assets/capacitor.plugins.json
 
 back/gym.db*
 
+# Python scripts env & thesis extracted scratch
+tesina/scripts/.venv/
+**/__pycache__/
+*.pyc
+tesina/06_entrega_final/fuentes/
+
