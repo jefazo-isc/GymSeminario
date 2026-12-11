@@ -905,27 +905,41 @@ def add_toc_block(
     r_e._r.append(fc_e)
 
 
+def _add_cover_rule(doc: Document, color_hex: str = ACCENT_HEX, sz: str = "12", after_pt: float = 10, before_pt: float = 4) -> None:
+    """Agrega una linea horizontal ceremonial discreta para estructurar la portada."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf = p.paragraph_format
+    pf.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    pf.space_before = Pt(before_pt)
+    pf.space_after = Pt(after_pt)
+    ppr = p._p.get_or_add_pPr()
+    p_bdr = parse_xml(
+        f'<w:pBdr {nsdecls("w")}>'
+        f'<w:bottom w:val="double" w:sz="{sz}" w:space="1" w:color="{color_hex}"/>'
+        "</w:pBdr>"
+    )
+    ppr.append(p_bdr)
+
+
 def render_cover(doc: Document, meta: dict[str, Any], logo_path: Path | None) -> None:
-    """Construye la portada oficial UAA sin numeracion visible."""
+    """Construye una portada oficial UAA sobria, institucional y equilibrada sin numeracion visible."""
+    # Cintillo superior institucional doble
+    _add_cover_rule(doc, color_hex=ACCENT_HEX, sz="8", before_pt=0, after_pt=12)
+
     if logo_path and logo_path.exists():
         p_logo = doc.add_paragraph()
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_logo.paragraph_format.space_before = Pt(0)
-        p_logo.paragraph_format.space_after = Pt(10)
+        p_logo.paragraph_format.space_after = Pt(12)
         p_logo.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
-        p_logo.add_run().add_picture(str(logo_path), width=Cm(3.1))
+        p_logo.add_run().add_picture(str(logo_path), width=Cm(6.0))
 
-    inst_lines = [
-        (meta["universidad"], 14, True, ACCENT_RGB, 2),
-        (meta["centro"], 12.5, True, BLACK_RGB, 2),
-        (meta["departamento"], 12, True, BLACK_RGB, 18),
-        ("TESINA", 14, True, ACCENT_RGB, 14),
-        (meta["titulo"].upper(), 14, True, BLACK_RGB, 8),
-        (meta.get("subtitulo", ""), 11.5, False, MUTED_RGB, 24),
-    ]
-    for txt, sz, bld, col, after in inst_lines:
-        if not txt:
-            continue
+    for txt, sz, bld, col, after in (
+        (meta["universidad"], 15, True, ACCENT_RGB, 3),
+        (meta["centro"], 12.5, True, BLACK_RGB, 3),
+        (meta["departamento"], 11.5, True, MUTED_RGB, 6),
+    ):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         pf = p.paragraph_format
@@ -935,12 +949,42 @@ def render_cover(doc: Document, meta: dict[str, Any], logo_path: Path | None) ->
         r = p.add_run(txt)
         set_run_font(r, size_pt=sz, bold=bld, color=col)
 
+    _add_cover_rule(doc, color_hex="B48228", sz="6", before_pt=6, after_pt=16)
+
+    p_type = doc.add_paragraph()
+    p_type.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_type.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    p_type.paragraph_format.space_before = Pt(2)
+    p_type.paragraph_format.space_after = Pt(12)
+    r_type = p_type.add_run("T E S I N A")
+    set_run_font(r_type, size_pt=15, bold=True, color=ACCENT_RGB)
+
+    p_title = doc.add_paragraph()
+    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_title.paragraph_format.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+    p_title.paragraph_format.line_spacing = 1.2
+    p_title.paragraph_format.space_before = Pt(0)
+    p_title.paragraph_format.space_after = Pt(8)
+    r_title = p_title.add_run(meta["titulo"].upper())
+    set_run_font(r_title, size_pt=13.5, bold=True, color=BLACK_RGB)
+
+    if meta.get("subtitulo"):
+        p_sub = doc.add_paragraph()
+        p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_sub.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+        p_sub.paragraph_format.space_before = Pt(0)
+        p_sub.paragraph_format.space_after = Pt(6)
+        r_sub = p_sub.add_run(meta["subtitulo"])
+        set_run_font(r_sub, size_pt=11, italic=True, color=MUTED_RGB)
+
+    _add_cover_rule(doc, color_hex="B48228", sz="6", before_pt=8, after_pt=20)
+
     p_pres = doc.add_paragraph()
     p_pres.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_pres.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
     p_pres.paragraph_format.space_after = Pt(6)
     r_pr = p_pres.add_run("PRESENTAN")
-    set_run_font(r_pr, size_pt=12, bold=True, color=ACCENT_RGB)
+    set_run_font(r_pr, size_pt=11.5, bold=True, color=ACCENT_RGB)
 
     for author in meta["autores"]:
         pa = doc.add_paragraph()
@@ -951,14 +995,13 @@ def render_cover(doc: Document, meta: dict[str, Any], logo_path: Path | None) ->
         set_run_font(ra, size_pt=12, bold=False)
 
     tail_blocks = [
-        ("", 12, False, BLACK_RGB, 16),
-        (meta["grado"], 12, True, BLACK_RGB, 4),
-        (meta["materia"], 11.5, False, MUTED_RGB, 20),
-        ("TUTOR", 12, True, ACCENT_RGB, 4),
-        (meta["tutor"], 12, False, BLACK_RGB, 28),
-        (meta["lugar_fecha"], 12, True, BLACK_RGB, 0),
+        ("", 12, False, False, BLACK_RGB, 14),
+        (meta["grado"], 11.5, True, False, BLACK_RGB, 4),
+        (meta["materia"], 11, False, True, MUTED_RGB, 20),
+        ("TUTOR", 11.5, True, False, ACCENT_RGB, 4),
+        (meta["tutor"], 12, False, False, BLACK_RGB, 18),
     ]
-    for txt, sz, bld, col, after in tail_blocks:
+    for txt, sz, bld, itl, col, after in tail_blocks:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         pf = p.paragraph_format
@@ -967,7 +1010,16 @@ def render_cover(doc: Document, meta: dict[str, Any], logo_path: Path | None) ->
         pf.space_after = Pt(after)
         if txt:
             r = p.add_run(txt)
-            set_run_font(r, size_pt=sz, bold=bld, color=col)
+            set_run_font(r, size_pt=sz, bold=bld, italic=itl, color=col)
+
+    _add_cover_rule(doc, color_hex=ACCENT_HEX, sz="8", before_pt=4, after_pt=8)
+    p_city = doc.add_paragraph()
+    p_city.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_city.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    p_city.paragraph_format.space_before = Pt(0)
+    p_city.paragraph_format.space_after = Pt(0)
+    r_city = p_city.add_run(meta["lugar_fecha"])
+    set_run_font(r_city, size_pt=12, bold=True, color=ACCENT_RGB)
 
 
 def render_authorizations_page(doc: Document, meta: dict[str, Any], ctx: BuildContext) -> None:

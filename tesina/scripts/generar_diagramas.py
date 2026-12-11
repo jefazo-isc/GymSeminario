@@ -336,9 +336,34 @@ def main() -> None:
                 im = im.resize((1400, int(im.height * ratio)), Image.Resampling.LANCZOS)
             im.save(out_dir / png.name, format="PNG", optimize=True)
 
-    logo_src = root / "tesina/05_google_drive/logos_uaa/UAA.png"
+    logo_src = root / "public/img/presentacion/logo_uaa.png"
     with Image.open(logo_src) as im:
-        im.save(out_dir / "UAA.png", format="PNG", optimize=True)
+        rgba = im.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, WHITE)
+        bg.paste(rgba, mask=rgba.split()[3])
+        # Convertir fondo casi-blanco (#FBFBFB) a blanco puro (#FFFFFF) antes de recortar
+        px = bg.load()
+        for y in range(bg.height):
+            for x in range(bg.width):
+                r_c, g_c, b_c = px[x, y]
+                if r_c > 240 and g_c > 240 and b_c > 240:
+                    px[x, y] = WHITE
+        from PIL import ImageChops
+        diff = ImageChops.difference(bg, Image.new("RGB", bg.size, WHITE))
+        bbox = diff.getbbox()
+        if bbox:
+            pad = 24
+            crop_box = (
+                max(0, bbox[0] - pad),
+                max(0, bbox[1] - pad),
+                min(bg.width, bbox[2] + pad),
+                min(bg.height, bbox[3] + pad),
+            )
+            bg = bg.crop(crop_box)
+        if bg.width > 1200:
+            ratio = 1200 / bg.width
+            bg = bg.resize((1200, int(bg.height * ratio)), Image.Resampling.LANCZOS)
+        bg.save(out_dir / "UAA_oficial.png", format="PNG", optimize=True)
 
     print("Figuras y capturas generadas en:", out_dir)
     for f in sorted(out_dir.glob("*.png")):

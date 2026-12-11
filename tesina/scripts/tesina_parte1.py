@@ -23,7 +23,7 @@ def get_parte1() -> dict[str, Any]:
         "materia": "Seminario de Sistemas Computacionales II · Semestre 9° Grupo B",
         "tutor": "Arturo Elías Ramírez",
         "lugar_fecha": "Aguascalientes, Ags., diciembre de 2026",
-        "logo": "06_entrega_final/figuras/UAA.png",
+        "logo": "06_entrega_final/figuras/UAA_oficial.png",
         "autorizacion_parrafos": [
             "Por medio de la presente se hace constar que el trabajo recepcional titulado «Plataforma Web Progresiva con Inteligencia Artificial para la Gestión de un Gimnasio mediante Scrum y DevOps (espacioGYM / GROM 21)» reúne los requisitos académicos, metodológicos y técnicos establecidos por el Departamento de Sistemas de Información del Centro de Ciencias Básicas de la Universidad Autónoma de Aguascalientes.",
             "El desarrollo documenta integralmente la planeación iterativa, el diseño arquitectónico modular, la persistencia relacional normalizada, las pruebas automatizadas y el despliegue productivo de la plataforma, autorizándose su presentación en modalidad digital para la acreditación de la asignatura Seminario de Sistemas Computacionales II.",
